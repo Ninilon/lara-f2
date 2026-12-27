@@ -91,15 +91,23 @@ not include the Terminus `terminus/` sources or profile tooling. See
 | **OS** | iOS 27.0 RC `24A435` (kernel `xnu-13432.2.10~2/RELEASE_ARM64_T8140`) |
 | **Kernelcache** | `81809bdf30bd19ef61fee53345621cb171a34c7dafcc7ab122cd5ff67e1ac672` (fileset) |
 | **ANE kext** | `com.apple.driver.AppleH16ANEInterface` `b951012f230a799cd6c415187d8ceaa29615398980b9a3c6a5c5670afd17d27b` |
-| **Gate** | `isunsupported.swift`: iOS 27.0.0 only on `iPhone17,5`; offsets `>= 27.0` block |
+| **Gate** | profile-driven: `laramgr.swift:132` requires a valid signed profile; no hardcoded `iPhone17,5` gate in this snapshot |
 | **Bug status** | ANE plane-ID bug fixed in 27.3 beta 1 (`24C5037i`); CVE-2026-132412 fixed in 27.2 — both live on 24A435 |
 | **Primitive** | Data-only arbitrary 64-bit kernel read/write (RW zones only) |
 
-`isunsupported.swift` gates the exploit run to `iPhone17,5` / iOS `27.0.0`; iOS 16–26
-paths are upstream-only. Bundled offsets profiles cover five builds (24A435, 24A437,
-24B115, 24B156, 24C69, all 68/68) and are selected by `hw.machine` + `kern.osversion`;
-signed remote profiles can update the cache via `lara-f2.pages.dev`. Unknown/incomplete
-builds fail closed, and the app never guesses offsets.
+The app is profile-driven: `laramgr.swift:132` requires a valid signed profile;
+there is no hardcoded `iPhone17,5` gate in this snapshot. (The README references
+`isunsupported.swift`, which is absent.) Bundled offsets profiles cover five builds
+(24A435, 24A437, 24B115, 24B156, 24C69, all 68/68) and are selected by
+`hw.machine` + `kern.osversion`; signed remote profiles can update the cache via
+`lara-f2.pages.dev`. Unknown/incomplete builds fail closed, and the app never guesses offsets.
+
+**Experimental iPhone 15 support:** signed `ios-offsets-db` profiles exist for
+`iPhone15,2/3/4/5` (iPhone 14 Pro/Pro Max and iPhone 15/Plus; `AppleH11ANEInterface`)
+and `iPhone16,1/2` (iPhone 15 Pro/Pro Max; `AppleH16ANEInterface`) on `24A435`. The
+profile updater now also tries a signed raw-GitHub fallback. Runtime F2-B compatibility
+on H11/older H16 builds is unverified; test on the exact device/build, and treat a
+panic as a reason not to use that build.
 
 ---
 

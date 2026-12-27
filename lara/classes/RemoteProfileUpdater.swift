@@ -3,12 +3,13 @@
 //  lara
 //
 //  Profile-only signed offsets distribution:
-//  - offsets come ONLY from https://lara-f2.pages.dev/v1/profile/<machine>/<build>.json
+//  - primary offsets from the Worker; raw-GitHub fallback profile for builds
+//    the Worker does not serve
 //  - Ed25519 signature verified with the embedded key (CryptoKit)
 //  - cache in Library/Caches/offsets_profiles; startup uses valid cache or
 //    synchronously fetches from the Worker; later launches refresh with ETag
-//  - no bundled profiles, no hardcoded/fallback offsets; invalid/unsigned
-//    profiles are rejected and never overwrite the cache
+//  - no bundled profiles or hardcoded offsets; invalid/unsigned profiles are
+//    rejected and never overwrite the cache
 //
 
 import Foundation
@@ -32,6 +33,7 @@ final class RemoteProfileUpdater {
     static let shared = RemoteProfileUpdater()
 
     static let primaryBase = "https://lara-f2.pages.dev/v1"
+    static let fallbackBase = "https://raw.githubusercontent.com/Ping-2o/ios-offsets-db/main/profiles/lara"
 
     private let session: URLSession
 
@@ -108,7 +110,11 @@ final class RemoteProfileUpdater {
         if mode == "offline" {
             return ["http://127.0.0.1:9/v1/profile/\(m)/\(b).json"]
         }
-        return ["\(Self.primaryBase)/profile/\(m)/\(b).json"]
+        let lower = "\(machine.lowercased())-\(build.lowercased())"
+        return [
+            "\(Self.primaryBase)/profile/\(m)/\(b).json",
+            "\(Self.fallbackBase)/\(lower).json"
+        ]
     }
 
     // MARK: - HTTP
@@ -262,6 +268,13 @@ final class RemoteProfileUpdater {
             let (cok, cerr) = verifyCached(machine: machine, build: build)
             print("[remote] ACCEPT url=\(url) bytes=\(body.count) etag=\((r.etag ?? "").isEmpty ? "none" : "present") cache_verify=\(cok ? 1 : 0) err=\(cerr) apply=next-restart")
             fflush(stdout)
+            let experimental = machine.lowercased().hasPrefix("iphone15,") ||
+                           machine.lowercased().hasPrefix("iphone16,")
+            if url.hasPrefix(Self.fallbackBase) && experimental {
+                print("[remote] WARNING experimental profile source: \(url)")
+                print("[remote] WARNING H11/H16 profile compatibility is unverified; expect possible panic/failure")
+                fflush(stdout)
+            }
             if cok {
                 return (true, "accepted")
             }

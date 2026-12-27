@@ -1,6 +1,6 @@
 {
   "name": "lara",
-  "subtitle": "lara-f2 — ANE F2 plane-ID kernel R/W toolbox for iPhone17,5 / iOS 27.0 RC 24A435.",
+  "subtitle": "lara-f2 — ANE F2 plane-ID kernel R/W toolbox for iPhone17,5 / iOS 27.0 RC 24A435; experimental iPhone 15 profiles.",
   "description": "",
   "iconURL": "https://raw.githubusercontent.com/rooootdev/lara/refs/heads/main/lara.png",
   "headerURL": "https://raw.githubusercontent.com/rooootdev/lara/refs/heads/main/icon.png",
@@ -15,7 +15,7 @@
       "bundleIdentifier": "com.roooot.lara",
       "developerName": "rooootdev & lara team",
       "subtitle": "This is the regular release build for lara.",
-      "localizedDescription": "lara-f2 is an ANE F2 plane-ID kernel R/W research toolbox for iPhone 16e (iPhone17,5) on iOS 27.0 RC 24A435.\nFor more information, see https://github.com/Ping-2o/lara-f2.",
+      "localizedDescription": "lara-f2 is an ANE F2 plane-ID kernel R/W research toolbox for iPhone 16e (iPhone17,5) on iOS 27.0 RC 24A435. It also has experimental, unverified profiles for iPhone 15 models; test carefully and expect possible panics.\nFor more information, see https://github.com/Ping-2o/lara-f2.",
       "iconURL": "https://raw.githubusercontent.com/rooootdev/lara/refs/heads/main/lara.png",
       "tintColor": "#5CA399",
       "versions": [
