@@ -1,0 +1,12 @@
+name: runner-test
+on:
+  workflow_dispatch:
+jobs:
+  macos26:
+    runs-on: macos-26
+    steps:
+      - run: uname -a; xcodebuild -version
+  macos15:
+    runs-on: macos-15
+    steps:
+      - run: uname -a; xcodebuild -version
