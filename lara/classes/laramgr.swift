@@ -990,14 +990,24 @@ final class laramgr: ObservableObject {
         logmsg("initializing remote call on \(process)...")
         
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            if process.withCString({ proc_find_by_name($0) == 0 }) {
+            let alive = { process.withCString { proc_find_by_name($0) != 0 } }
+            if !alive() {
                 wake_up_daemon(sbProc, serviceName, framework)
-                sleep(1) // give the daemon some time to start up
+                // Daemons can be launchd-on-demand and take a moment to register.
+                // Poll instead of a fixed sleep so we do not race daemon startup.
+                let deadline = DispatchTime.now() + .seconds(8)
+                while !alive() && DispatchTime.now() < deadline {
+                    Thread.sleep(forTimeInterval: 0.25)
+                }
+                if !alive() {
+                    wake_up_daemon(sbProc, serviceName, framework)
+                    Thread.sleep(forTimeInterval: 1.0)
+                }
             }
-            
+
             let proc = RemoteCall(process: process, useMigFilterBypass: migbypass)
             completion?(proc)
-            
+
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 let success = proc != nil
@@ -1005,10 +1015,15 @@ final class laramgr: ObservableObject {
                     self.logmsg("remote call initialized on \(process)")
                     self.rcrunning = false
                 } else {
-                    let error = RemoteCall.lastInitError()
+                    var error = RemoteCall.lastInitError()
+                    if process.withCString({ proc_find_by_name($0) == 0 }) {
+                        error = "\(process) did not register within 8s; check the launchd service name and daemon status"
+                    }
                     if let error, !error.isEmpty {
+                        self.rcLastError = error
                         self.logmsg("remote call init failed on \(process): \(error)")
                     } else {
+                        self.rcLastError = "RemoteCall init failed on \(process)"
                         self.logmsg("remote call init failed on \(process)")
                     }
                     self.rcrunning = false
