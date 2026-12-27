@@ -995,7 +995,7 @@ final class laramgr: ObservableObject {
                 wake_up_daemon(sbProc, serviceName, framework)
                 // Daemons can be launchd-on-demand and take a moment to register.
                 // Poll instead of a fixed sleep so we do not race daemon startup.
-                let deadline = DispatchTime.now() + .seconds(8)
+                let deadline = DispatchTime.now() + .seconds(30)
                 while !alive() && DispatchTime.now() < deadline {
                     Thread.sleep(forTimeInterval: 0.25)
                 }
@@ -1017,7 +1017,7 @@ final class laramgr: ObservableObject {
                 } else {
                     var error = RemoteCall.lastInitError()
                     if process.withCString({ proc_find_by_name($0) == 0 }) {
-                        error = "\(process) did not register within 8s; check the launchd service name and daemon status"
+                        error = "\(process) did not register within 30s; check the launchd service name and daemon status"
                     }
                     if let error, !error.isEmpty {
                         self.rcLastError = error
